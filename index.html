@@ -2,124 +2,383 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Namsan</title>
-  <link rel="icon" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Taegeuk.svg/250px-Taegeuk.svg.png" type="image/png">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Namsan — Crown of Seoul</title>
+  <link rel="icon" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Taegeuk.svg/250px-Taegeuk.svg.png" type="image/png" />
 
-  <!-- Bootstrap CSS -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-  <!-- typography fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-  <!-- main page styles -->
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Main Stylesheet -->
   <link rel="stylesheet" href="style.css" />
-  <!-- decorative cursive (used only if needed) -->
-  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+
+  <!-- React 18 & Babel CDN (Runs directly in browser) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 </head>
-
 <body>
-<!-- Image and text -->
-<nav class="navbar navbar-light bg-light p-3">
-  <a class="navbar-brand" href="#">
-    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Taegeuk.svg/250px-Taegeuk.svg.png" width="30" height="30" class="d-inline-block align-top" alt="">
-    Namsan
-  </a>
-</nav>
- 
-<!-- Fullscreen hero showing Namsan Tower -->
-<section class="hero" role="img" aria-label="N Seoul Tower panoramic view">
-  <div class="hero-overlay"></div>
-  <div class="hero-content">
-    <h1>Namsan</h1>
-    <p>Seoul, South Korea</p>
-    <a href="#how-to-get" class="btn btn-learn">Explore</a>
-  </div>
-</section>
+  <div id="root"></div>
 
-<main class="container my-5">
-  <article class="row">
-    <div class="col-12 col-lg-8 mx-auto">
-      <!-- hero image moved to fullscreen `.hero` above -->
+  <script type="text/babel">
+    const { useState } = React;
 
-      <p class="lead">N Seoul Tower is the Eiffel Tower of South Korea. Standing like an elegant queen, N Seoul Tower is an iconic attraction at the top of Mt. Namsan that gives tourists panoramic views of South Korea. Also known as the Namsan Tower or Seoul Tower, N. Seoul Tower is the second highest point in Seoul at 236 meters. The tower was built in 1971 as South Korea’s first general radio wave tower, providing TV and radio broadcast in the capital. Tower elevation ranges from 236.7 m (777 ft) at the base to 479.7 m (1,574 ft) above sea level.</p>
-      <h2>Want to explore the tower? Here’s everything you need to know about it:</h2>
-      <hr>
-      <h3 id="how-to-get">How to Get There</h3>
-      <p class="muted">There are several ways to reach N. Seoul Tower. Below are the most common options:</p>
+    const ROUTES = [
+      {
+        id: "shuttle",
+        tab: "Namsan Shuttle Bus",
+        badge: "Eco & Budget-Friendly",
+        title: "Cruise Straight to the Summit on the Namsan Shuttle",
+        image: "busroute.png",
+        alt: "Namsan Shuttle Bus Route Map",
+        promo:
+          "Skip the steep uphill climb and ride straight to the peak! Connecting Seoul’s busiest subway hubs directly to N Seoul Tower’s doorstep, these eco-friendly shuttle buses make summit hopping effortless.",
+        details: [
+          {
+            label: "Bus No. 02",
+            info: "Board at Chungmuro Station (Lines 3 & 4, Exit 2) • Every ~16 mins (7:00 AM – 11:30 PM)",
+          },
+          {
+            label: "Bus No. 03",
+            info: "Board at Seoul Station, Itaewon, or Hangangjin • Every ~25 mins",
+          },
+          {
+            label: "Bus No. 05",
+            info: "Board at Myeong-dong Station (Exit 3) • Every ~15 mins",
+          },
+        ],
+      },
+      {
+        id: "cablecar",
+        tab: "Namsan Cable Car",
+        badge: "Most Scenic Ride",
+        title: "Glide Above the Forest Canopy on the Iconic Cable Car",
+        image: "namsancablecar.jpg",
+        alt: "Namsan Cable Car ascending over Seoul skyline",
+        promo:
+          "Turn your commute into a sky-high adventure. Watch Seoul’s shimmering skyline unfold beneath your feet as the glass-walled cable car lifts you smoothly above lush mountain treetops—pure magic at golden hour.",
+        details: [
+          {
+            label: "How to Reach",
+            info: "From Myeong-dong Station (Line 4, Exit 3), take a scenic 15-minute stroll or ride the free Namsan Oreumi outdoor escalator.",
+          },
+          {
+            label: "Insider Tip",
+            info: "Board 30 minutes before sunset to witness both sweeping daylight vistas and Seoul’s neon nightscape.",
+          },
+        ],
+      },
+      {
+        id: "citytour",
+        tab: "City Tour Bus",
+        badge: "All-in-One Sightseeing",
+        title: "Hop On the Downtown Palace Course Straight to the Tower",
+        image: "namsanbus.jpg",
+        alt: "Seoul City Tour Bus parked near Namsan",
+        promo:
+          "Touring royal palaces and iconic districts in one sweep? The Seoul City Tour Bus (Downtown Palace Course) stops right at N Seoul Tower—giving you zero-hassle access from heritage streets to sky-high views.",
+        details: [
+          {
+            label: "Recommended Course",
+            info: "Downtown Palace Namsan Course — stops directly at N Seoul Tower.",
+          },
+          {
+            label: "Departure Schedule",
+            info: "Buses depart every 30 minutes throughout the day.",
+          },
+        ],
+      },
+      {
+        id: "hike",
+        tab: "Scenic Walk / Hike",
+        badge: "Nature & Fresh Air",
+        title: "Follow Tranquil Forest Trails to the Heart of Seoul",
+        image: "namsanwalk.jpg",
+        alt: "Scenic walking trail up Mt. Namsan",
+        promo:
+          "Craving a breath of crisp mountain air? Wind your way up Namsan’s tree-lined stone steps and wooden boardwalks, where seasonal blossoms and hidden skyline overlooks reward every step.",
+        details: [
+          {
+            label: "Starting Trailhead",
+            info: "Dongguk University Station (Exit 6) toward the National Theater of Korea.",
+          },
+          {
+            label: "Trail Path",
+            info: "Follow the scenic Namsan Park signposts straight up to the tower plaza.",
+          },
+        ],
+      },
+    ];
 
-      <h4>Ride the Namsan Shuttle Bus</h4>
-        <img src="busroute.png" alt="Traditional houses at Namsangol Hanok Village" class="img-fluid rounded">
+    const HIGHLIGHTS = [
+      {
+        title: "Love Padlocks Terrace",
+        tag: "Romance",
+        desc: "Lock your promise high above the city alongside thousands of colorful padlocks framing Seoul’s skyline.",
+      },
+      {
+        title: "Hello Kitty Island",
+        tag: "Exhibition",
+        desc: "Step into a vibrant, pastel-pink indoor wonderland designed for playful, camera-ready moments.",
+      },
+      {
+        title: "Ssentoy Museum & Showroom",
+        tag: "Pop Culture",
+        desc: "Explore rare collectibles, life-sized figures, and nostalgic character exhibitions.",
+      },
+      {
+        title: "Namsan Octagonal Pavilion",
+        tag: "Heritage",
+        desc: "Experience live traditional Korean performances beneath classic wooden eaves at the summit.",
+      },
+      {
+        title: "Panda Garden",
+        tag: "Photo Spot",
+        desc: "Snap charming, candid shots in an adorable panda-themed corner right on the plaza.",
+      },
+      {
+        title: "Wishing Pond",
+        tag: "Tradition",
+        desc: "Toss a coin into the glowing waters and make a wish overlooking South Korea’s capital.",
+      },
+    ];
 
-      <ul>
-        <li><strong>Bus No. 02</strong> – Subway: Chungmuro Station (Line 3 & 4), Exit 2 &middot; Departure: Every ~16 minutes (first 7:00 AM, last 11:30 PM)</li>
-        <li><strong>Bus No. 03</strong> – Subway: Seoul Station/ Itaewon/ Hangangjin &middot; Departure: Every ~25 minutes</li>
-        <li><strong>Bus No. 05</strong> – Subway: Myeong-dong Station Exit 3 &middot; Departure: Every ~15 minutes</li>
-      </ul>
+    function App() {
+      const [activeRoute, setActiveRoute] = useState(ROUTES[0]);
+      const [selectedTag, setSelectedTag] = useState("All");
 
-      <h4>Take the Namsan Cable Car</h4>
-         <img src="namsancablecar.jpg" alt="Traditional houses at Namsangol Hanok Village" class="img-fluid rounded">
-      <p>From Myeong-dong Station (Line 4) Exit 3: walk ~15 minutes to the cable car, catch the shuttle, or use the free outdoor escalator.</p>
+      const tags = ["All", "Romance", "Exhibition", "Pop Culture", "Heritage", "Photo Spot", "Tradition"];
+      const filteredHighlights =
+        selectedTag === "All"
+          ? HIGHLIGHTS
+          : HIGHLIGHTS.filter((item) => item.tag === selectedTag);
 
-      <h4>Book the Seoul City Tour Bus</h4>
-        <img src="namsanbus.jpg" alt="Traditional houses at Namsangol Hanok Village" class="img-fluid rounded">
-      <p>Choose the Downtown Palace Course — it stops directly at N Seoul Tower. Buses depart every 30 minutes.</p>
+      return (
+        <div className="page-wrapper">
+          {/* Floating Glass Pill Navbar (Matching Portfolio Style) */}
+          <header className="floating-nav-wrap">
+            <nav className="floating-nav">
+              <a href="#top" className="brand-pill">
+                <img
+                  src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Taegeuk.svg/250px-Taegeuk.svg.png"
+                  alt="Taegeuk"
+                />
+                <span>Namsan</span>
+              </a>
+              <div className="nav-links">
+                <a href="#overview">Overview</a>
+                <a href="#how-to-get">Routes</a>
+                <a href="#things-to-do">Highlights</a>
+                <a href="#landmarks">Explore</a>
+              </div>
+            </nav>
+          </header>
 
-      <h4>Walk / Hike</h4>
-        <img src="namsanwalk.jpg" alt="Traditional houses at Namsangol Hanok Village" class="img-fluid rounded">
-      <p>If you prefer walking, follow the route from Dongguk University Station (Exit 6) toward the National Theater and follow signs to Namsan Park.</p>
+          {/* Fullscreen Hero Section */}
+          <section id="top" className="hero">
+            <img src="namsan.webp" alt="N Seoul Tower panoramic view" className="hero-bg" />
+            <div className="hero-overlay"></div>
 
-      <h3 id="hours">N Seoul Tower Opening Hours</h3>
-      <p class="mb-0">Observatory:</p>
-      <ul>
-        <li>Sunday–Friday: 10:00 AM – 11:00 PM</li>
-        <li>Saturday: 10:00 AM – 12:00 AM</li>
-      </ul>
-      <p class="text-muted small">(Admission accepted until 30 minutes before closing; viewing schedule may change due to weather.)</p>
+            <div className="hero-content">
+              <div className="taegeuk-pill">
+                <span className="dot red"></span>
+                <span>Seoul, South Korea • 479.7m Peak</span>
+                <span className="dot blue"></span>
+              </div>
+              <h1>
+                Crown of <span className="taegeuk-gradient">Seoul.</span>
+              </h1>
+              <p className="hero-subtitle">
+                Panoramic sky views, glowing nightscapes, and timeless Korean heritage atop Mt. Namsan.
+              </p>
+              <div className="hero-actions">
+                <a href="#how-to-get" className="btn btn-red">
+                  Plan Your Ascent ↓
+                </a>
+                <a href="#things-to-do" className="btn btn-glass">
+                  Discover Attractions ↗
+                </a>
+              </div>
+            </div>
+          </section>
 
-      <h3 id="things-to-do">Things to Do at N Seoul Tower</h3>
-      <p>N Seoul Tower is more than a viewpoint — it has dining, shops, showrooms, exhibitions, and a rooftop light garden.</p>
+          {/* Overview & Quick Stats */}
+          <main className="main-container">
+            <section id="overview" className="overview-section">
+              <div className="section-label">THE ICON OF SEOUL</div>
+              <h2>South Korea’s Eiffel Tower Standing Proud Above the Capital</h2>
+              <p className="lead-text">
+                Rising like an elegant queen at the crown of Mt. Namsan, <strong>N Seoul Tower</strong> is Seoul’s second-highest point at 236 meters (479.7m above sea level). Originally built in 1971 as South Korea’s first general radio and TV broadcast tower, it has transformed into an unforgettable 360-degree observatory, cultural playground, and romantic skyline sanctuary.
+              </p>
 
-      <h4>Highlights</h4>
-      <ul>
-        <li>Ssentoy Museum & Show Room — toys and figurines</li>
-        <li>Hello Kitty Island — a pink indoor exhibition</li>
-        <li>Panda Garden — great for photos</li>
-        <li>Love Padlocks Area — similar to Paris</li>
-        <li>Namsan Octagonal Pavilion — live performances</li>
-        <li>Wishing Pond — throw a coin and make a wish</li>
-      </ul>
+              {/* Trigram-Inspired Quick Info Strip */}
+              <div className="stats-grid">
+                <div className="stat-card border-blue">
+                  <span className="stat-num">479.7m</span>
+                  <span className="stat-label">Elevation Above Sea Level</span>
+                </div>
+                <div className="stat-card border-red">
+                  <span className="stat-num">10 AM – 11 PM</span>
+                  <span className="stat-label">Sun–Fri Observatory (12 AM Sat)</span>
+                </div>
+                <div className="stat-card border-dark">
+                  <span className="stat-num">1971</span>
+                  <span className="stat-label">Korea’s First Broadcast Landmark</span>
+                </div>
+              </div>
+            </section>
 
-      <h3 id="namsan-park">Namsan Park</h3>
-      <figure class="mb-3">
-        <img src="namsanpark2.jpg" alt="Cherry blossom path at Namsan Park" class="img-fluid rounded">
-        <figcaption class="text-muted small">Namsan Park is the largest park in Seoul and home to many attractions.</figcaption>
-      </figure>
-      <p>04628 231 Samil-daero, Jung-gu, Seoul &middot; Observatory: 09:00AM – 11:00PM &middot; Cable Car: 10:00AM – 11:00PM</p>
+            {/* Interactive "How to Get There" Route Explorer */}
+            <section id="how-to-get" className="routes-section">
+              <div className="section-header">
+                <div className="section-label">CHOOSE YOUR ASCENT</div>
+                <h2>Four Scenic Ways to Reach the Summit</h2>
+                <p>Tap a transport style below to preview the route, schedule, and travel highlights.</p>
+              </div>
 
-      <h3 id="namsangol">Namsangol Hanok Village</h3>
-      <figure class="mb-3">
-        <img src="namsangol.jpg" alt="Traditional houses at Namsangol Hanok Village" class="img-fluid rounded">
-        <figcaption class="text-muted small">Explore traditional Korean houses at Namsangol Hanok Village.</figcaption>
-      </figure>
-      <p>28, Toegye-ro 34-gil, Jung-gu, Seoul — Open Apr–Oct 09:00–21:00, Nov–Mar 09:00–20:00</p>
+              {/* Interactive Route Tabs */}
+              <div className="route-tabs" role="tablist">
+                {ROUTES.map((route) => (
+                  <button
+                    key={route.id}
+                    role="tab"
+                    aria-selected={activeRoute.id === route.id}
+                    className={`route-tab ${activeRoute.id === route.id ? "active" : ""}`}
+                    onClick={() => setActiveRoute(route)}
+                  >
+                    {route.tab}
+                  </button>
+                ))}
+              </div>
 
-      <hr>
-      <p class="small text-muted">Related Posts</p>
-      <ul>
-        <li>Quirky Museums You Can Visit In South Korea</li>
-        <li>Best Free Things To Do In Seoul</li>
-        <li>Seasonal Festival Guide to Korea</li>
-      </ul>
+              {/* Active Route Showcase Card */}
+              <div className="route-showcase">
+                <div className="route-image-wrap">
+                  <img src={activeRoute.image} alt={activeRoute.alt} />
+                  <span className="route-badge">{activeRoute.badge}</span>
+                </div>
 
-    </div> <!-- /.col -->
-  </article>
-</main>
+                <div className="route-info">
+                  <h3>{activeRoute.title}</h3>
+                  <p className="route-promo">{activeRoute.promo}</p>
 
-<footer class="bg-light py-4 border-top">
-  <div class="container text-center small text-muted"> 2025 — yhnlhee </div>
-</footer>
+                  <div className="route-details-list">
+                    {activeRoute.details.map((item, idx) => (
+                      <div key={idx} className="detail-item">
+                        <strong>{item.label}</strong>
+                        <span>{item.info}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </section>
 
-<!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+            {/* Interactive Things to Do Filter Grid */}
+            <section id="things-to-do" className="highlights-section">
+              <div className="section-header">
+                <div className="section-label">CURATED EXPERIENCES</div>
+                <h2>Unmissable Attractions at N Seoul Tower</h2>
+                <p>More than just an observatory—explore rooftop light gardens, pop-culture museums, and romantic landmarks.</p>
+              </div>
+
+              <div className="filter-pills">
+                {tags.map((tag) => (
+                  <button
+                    key={tag}
+                    className={`filter-pill ${selectedTag === tag ? "active" : ""}`}
+                    onClick={() => setSelectedTag(tag)}
+                  >
+                    {tag}
+                  </button>
+                ))}
+              </div>
+
+              <div className="highlights-grid">
+                {filteredHighlights.map((item, index) => (
+                  <div key={index} className="highlight-card">
+                    <span className="highlight-tag">{item.tag}</span>
+                    <h4>{item.title}</h4>
+                    <p>{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+
+              <p className="hours-note">
+                * Observatory admission is accepted up to 30 minutes before closing; schedules may vary depending on weather conditions.
+              </p>
+            </section>
+
+            {/* Promotional Landmarks Showcase (Namsan Park & Namsangol Hanok Village) */}
+            <section id="landmarks" className="landmarks-section">
+              <div className="section-header">
+                <div className="section-label">BEYOND THE TOWER</div>
+                <h2>Explore Surrounding Cultural Gems</h2>
+              </div>
+
+              <div className="landmarks-grid">
+                <article className="landmark-card">
+                  <div className="landmark-img-box">
+                    <img src="namsanpark2.jpg" alt="Cherry blossom path at Namsan Park" />
+                    <span className="landmark-loc">Jung-gu, Seoul</span>
+                  </div>
+                  <div className="landmark-body">
+                    <h3>Namsan Park</h3>
+                    <p>
+                      Step into Seoul’s largest urban sanctuary—famous for dreamy cherry blossom tunnels in spring, fiery maple foliage in autumn, and peaceful walking trails framing the city skyline.
+                    </p>
+                    <div className="landmark-meta">
+                      <span>📍 231 Samil-daero, Jung-gu</span>
+                      <span>🚡 Cable Car: 10:00 AM – 11:00 PM</span>
+                    </div>
+                  </div>
+                </article>
+
+                <article className="landmark-card">
+                  <div className="landmark-img-box">
+                    <img src="namsangol.jpg" alt="Traditional houses at Namsangol Hanok Village" />
+                    <span className="landmark-loc">Joseon Heritage</span>
+                  </div>
+                  <div className="landmark-body">
+                    <h3>Namsangol Hanok Village</h3>
+                    <p>
+                      Travel back to the Joseon Dynasty right at the foot of Mt. Namsan. Wander through meticulously restored aristocratic hanok residences, serene lotus ponds, and traditional courtyard gardens.
+                    </p>
+                    <div className="landmark-meta">
+                      <span>📍 28 Toegye-ro 34-gil, Jung-gu</span>
+                      <span>🕒 Apr–Oct: 09:00–21:00 • Nov–Mar: 09:00–20:00</span>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            {/* Related Guides Strip */}
+            <section className="related-section">
+              <h4>Continue Exploring Korea</h4>
+              <div className="related-pills">
+                <a href="#top" className="related-chip">Quirky Museums You Can Visit in South Korea →</a>
+                <a href="#top" className="related-chip">Best Free Things to Do in Seoul →</a>
+                <a href="#top" className="related-chip">Seasonal Festival Guide to Korea →</a>
+              </div>
+            </section>
+          </main>
+
+          {/* Footer */}
+          <footer className="site-footer">
+            <div className="footer-taegeuk">
+              <span className="bar dark"></span>
+              <span className="bar red"></span>
+              <span className="bar blue"></span>
+            </div>
+            <p>2025 — yhnlhee • Crafted with Korean Taegeukgi Aesthetics</p>
+          </footer>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
 </body>
-
 </html>
